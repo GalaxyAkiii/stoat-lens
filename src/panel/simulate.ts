@@ -1,3 +1,4 @@
+import { setHtml } from "./dom";
 import { describeFault } from "../shared/classify";
 import type { Fault, FaultCommand, LensEvent } from "../shared/types";
 
@@ -81,9 +82,12 @@ export class Simulator {
   private render(): void {
     const left = this.active.length ? Math.max(...this.active.map((a) => a.until)) - Date.now() : 0;
     this.button.classList.toggle("simulating", this.active.length > 0);
-    this.button.innerHTML = this.active.length
-      ? `<span class="sim-dot"></span>Simulating, ${Math.ceil(left / 1000)} s<span class="caret">▾</span>`
-      : `Simulate<span class="caret">▾</span>`;
+    setHtml(
+      this.button,
+      this.active.length
+        ? `<span class="sim-dot"></span>Simulating, ${Math.ceil(left / 1000)} s<span class="caret">▾</span>`
+        : `Simulate<span class="caret">▾</span>`,
+    );
     this.button.title = this.active.length ? this.active.map((a) => describeFault(a.fault)).join(", ") : "Make something go wrong on purpose";
     if (this.menu.hidden) return;
 
@@ -97,10 +101,12 @@ export class Simulator {
         `<span class="about">${esc(asking ? c.confirm! : c.about)}</span></button>`
       );
     }).join("");
-    this.menu.innerHTML =
+    setHtml(
+      this.menu,
       `<div class="menu-head"><b>Simulate</b><span class="muted">only in the Stoat tab, never your account</span></div>` +
       `<div class="menu-list">${rows}</div>` +
-      (this.active.length ? `<div class="menu-foot"><button data-act="stop">Stop all</button></div>` : "");
+      (this.active.length ? `<div class="menu-foot"><button data-act="stop">Stop all</button></div>` : ""),
+    );
   }
 
   private click(e: Event): void {

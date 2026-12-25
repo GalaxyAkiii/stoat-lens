@@ -1,3 +1,4 @@
+import { setHtml } from "./dom";
 import { tauri } from "./transport";
 
 export interface Session {
@@ -117,16 +118,20 @@ export class Sessions {
 
   render(): void {
     const v = this.viewing;
-    this.button.innerHTML = v
-      ? `<span class="saved-dot"></span>${esc(sessionLabel(v))}<span class="caret">▾</span>`
-      : `<span class="rec-dot"></span>Live<span class="caret">▾</span>`;
+    setHtml(
+      this.button,
+      v ? `<span class="saved-dot"></span>${esc(sessionLabel(v))}<span class="caret">▾</span>` : `<span class="rec-dot"></span>Live<span class="caret">▾</span>`,
+    );
     this.button.title = v ? "Looking at a saved session" : "Recording. Click for saved sessions";
 
     this.banner.hidden = !v;
-    this.banner.innerHTML = v
-      ? `<span>Saved session from <b>${esc(formatWhen(v.startedAt))}</b>, ${esc(formatDuration(v.lastAt - v.startedAt))}, ${plural(v.events, "event")}. New events are still being recorded.</span>` +
-        `<span class="spacer"></span><button data-act="live">Back to live</button>`
-      : "";
+    setHtml(
+      this.banner,
+      v
+        ? `<span>Saved session from <b>${esc(formatWhen(v.startedAt))}</b>, ${esc(formatDuration(v.lastAt - v.startedAt))}, ${plural(v.events, "event")}. New events are still being recorded.</span>` +
+          `<span class="spacer"></span><button data-act="live">Back to live</button>`
+        : "",
+    );
 
     if (this.menu.hidden) return;
     const rows = this.list
@@ -156,13 +161,16 @@ export class Sessions {
         );
       })
       .join("");
-    this.menu.innerHTML =
+    const changed = setHtml(
+      this.menu,
       `<div class="menu-head"><b>Sessions</b><span class="muted">kept locally</span><span class="spacer"></span>` +
       `<button data-act="open" title="Open a recording someone exported">Open file…</button>` +
       `<button data-act="new" title="Start recording into a new session">New session</button></div>` +
       (this.problem ? `<p class="bad pad">${esc(this.problem)}</p>` : "") +
-      `<div class="menu-list">${rows || `<p class="muted pad">Nothing saved yet.</p>`}</div>`;
-    const input = this.menu.querySelector<HTMLInputElement>("input.rename");
+      `<div class="menu-list">${rows || `<p class="muted pad">Nothing saved yet.</p>`}</div>`,
+    );
+    // only when it was just drawn, or it would reselect what you typed
+    const input = changed ? this.menu.querySelector<HTMLInputElement>("input.rename") : null;
     if (input) {
       input.focus();
       input.select();

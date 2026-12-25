@@ -4,6 +4,7 @@ import type { Level, LensEvent, Source } from "../shared/types";
 import { Graphs } from "./graphs";
 import { DockerSetup } from "./docker";
 import { RailwaySetup } from "./railway";
+import { setHtml } from "./dom";
 import { Sessions, plural } from "./sessions";
 import { Simulator } from "./simulate";
 import { headerLines, parseHeaderLines } from "../inject/replay";
@@ -326,15 +327,8 @@ function renderDetail(e: LensEvent | undefined): void {
   setDetail(html);
 }
 
-let lastDetailHtml = "";
-/**
- * Busy streams render many times a second, and swapping the buttons out
- * mid click loses the click, so only touch it when something changed
- */
 function setDetail(html: string): void {
-  if (html === lastDetailHtml) return;
-  detail.innerHTML = html;
-  lastDetailHtml = html;
+  setHtml(detail, html);
 }
 
 function replayEditor(e: LensEvent, r: Extract<LensEvent["raw"], { kind: "http" }>): string {
