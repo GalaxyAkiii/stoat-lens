@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stoat Lens settings</title>
+  <style>
+    body { max-width: 620px; margin: 32px auto; padding: 0 16px; font: 14px/1.5 system-ui, -apple-system, sans-serif; color: #1f2328; }
+    @media (prefers-color-scheme: dark) { body { background: #202124; color: #e8eaed; } input, button { background: #292a2d; color: inherit; } }
+    h1 { font-size: 20px; } h2 { font-size: 15px; margin-top: 28px; }
+    ul { padding: 0; list-style: none; } li { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border: 1px solid #8884; border-radius: 6px; margin-bottom: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+    .muted { color: #6a737d; font-size: 13px; }
+    form { display: flex; gap: 6px; } input { flex: 1; padding: 6px 8px; border: 1px solid #8886; border-radius: 6px; font: inherit; }
+    button { padding: 6px 12px; border: 1px solid #8886; border-radius: 6px; cursor: pointer; font: inherit; }
+    #msg { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>Stoat Lens settings</h1>
+  <p>Stoat Lens only records on the sites listed here. Pages need a reload after you add a site.</p>
+  <h2>Built in</h2>
+  <ul id="defaults"></ul>
+  <h2>Your sites</h2>
+  <p class="muted">Add your self-hosted Stoat instance, e.g. <code>chat.example.com</code> or <code>https://stoat.example.com</code>. Chrome will ask you to allow access.</p>
+  <ul id="custom"></ul>
+  <form id="add"><input id="origin" placeholder="chat.example.com" autocomplete="off" /><button>Add site</button></form>
+  <p id="msg" class="muted"></p>
+  <script src="options.js"></script>
+</body>
+</html>

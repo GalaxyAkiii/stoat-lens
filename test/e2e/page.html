@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<body>
+<script>
+  // acts out the logout bug against the fake server in run.mjs
+  (async () => {
+    await fetch("/api/", { headers: { "X-Session-Token": "SECRET-SESSION" } });
+    await fetch("/api/users/@me", { headers: { "X-Session-Token": "SECRET-SESSION" } });
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "/api/missing");
+    xhr.send();
+
+    const ws = new WebSocket(`ws://${location.host}/events?version=1&format=json&token=SECRET-SESSION`);
+    ws.onopen = () => ws.send(JSON.stringify({ type: "Authenticate", token: "SECRET-SESSION" }));
+    ws.onclose = () => {
+      console.error("Session is no longer valid", new Error("logged out"));
+      history.replaceState(null, "", "/login/auth");
+      Promise.reject(new Error("not handled"));
+      document.title = "done";
+    };
+  })();
+</script>
+</body>
+</html>

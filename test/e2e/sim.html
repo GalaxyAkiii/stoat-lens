@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<body>
+<script>
+  // keeps a socket open and reconnects like Stoat does, for the fault tests
+  window.closes = [];
+  window.messages = [];
+  window.opens = 0;
+  function connect() {
+    const ws = new WebSocket(`ws://${location.host}/quiet`);
+    ws.onopen = () => window.opens++;
+    ws.onmessage = (e) => window.messages.push(e.data);
+    ws.onclose = (e) => {
+      window.closes.push({ code: e.code, wasClean: e.wasClean });
+      setTimeout(connect, 300);
+    };
+  }
+  connect();
+  window.api = () => fetch("/api/").then((r) => r.status, (e) => `failed: ${e.message}`);
+</script>
+</body>
+</html>

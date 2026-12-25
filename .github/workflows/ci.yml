@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: End to end
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node test/e2e/run.mjs
+
+  app:
+    # 26.04 renamed the webkit driver package, 24.04 is what the app test is checked on
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            webkit2gtk-driver xvfb gnome-keyring dbus-x11
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+      - run: npm run build && npm run build:app
+      - name: Rust tests
+        working-directory: app/src-tauri
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: Docker logs against a real container
+        working-directory: app/src-tauri
+        run: |
+          docker run -d --name lens-test --network none busybox sh -c 'while true; do echo "INFO tick"; echo "ERROR oops" >&2; sleep 1; done'
+          STOAT_LENS_DOCKER_TEST=lens-test cargo test follows_a_real_container -- --ignored
+          docker rm -f lens-test
+      - run: npx tauri build --debug --no-bundle
+      - name: Drive the app
+        run: |
+          cargo install tauri-driver --locked
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          dbus-run-session -- bash -c 'printf ci | gnome-keyring-daemon --unlock --components=secrets; xvfb-run -a node test/app/run.mjs'
+
+  # mac minutes count 10x on private repos, so only build the app for tags
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [extension, app]
+    runs-on: macos-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+      - run: npx tauri build --target universal-apple-darwin --bundles dmg
+      - run: npm run package
+      # release files don't count towards the Actions storage quota
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --generate-notes \
+            app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg \
+            stoat-lens-*.zip
