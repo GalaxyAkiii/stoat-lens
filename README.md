@@ -1,5 +1,7 @@
 # Stoat Lens
 
+Made because I was sick of trying to investigate bugs and make new features.
+
 Devtools for [Stoat](https://stoat.chat). It records the API requests, WebSocket events, console output and errors from a Stoat tab and puts them on one timeline, so when something breaks you can see what led up to it.
 
 There are two parts:
