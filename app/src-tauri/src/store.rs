@@ -335,6 +335,8 @@ mod tests {
         let store = Store::open(&path).unwrap();
         assert_ne!(store.current(), first);
         assert_eq!(store.events(first, 10).unwrap().len(), 1);
+        // windows won't delete a file that's still open
+        drop(store);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
