@@ -12,7 +12,7 @@ import { pickTransport } from "./transport";
 
 type Tab = "timeline" | Source | "graphs";
 
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 const MAX_ROWS = 3000;
 
 const state = {

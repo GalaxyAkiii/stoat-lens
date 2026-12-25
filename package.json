@@ -1,6 +1,6 @@
 {
   "name": "stoat-lens",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "license": "MIT",
   "description": "Devtools for Stoat: network, WebSocket, console and error capture on one timeline.",

@@ -42,14 +42,24 @@ Works in Chrome, Arc, Edge and other Chromium browsers.
 
 ### Desktop app
 
-Needs [Rust](https://rustup.rs) as well as Node.
+Download it from the [Releases](../../releases) page:
+
+| | File | First launch |
+|---|---|---|
+| Mac | `.dmg`, works on Apple Silicon and Intel | macOS blocks it the first time: open it once, then System Settings → Privacy & Security → Open Anyway |
+| Windows | `-setup.exe` | SmartScreen warns about it: More info → Run anyway |
+| Linux | `.AppImage`, or `.deb` for Debian and Ubuntu | `chmod +x` the AppImage, then run it |
+
+None of them are signed yet, which is why they get warnings. Windows is the least tested, and Docker logs don't work there yet.
+
+To build it yourself instead, you need [Rust](https://rustup.rs) as well as Node:
 
 ```sh
 npm run app          # run it
-npm run app:build    # build Stoat Lens.app and a .dmg
+npm run app:build    # build it for this computer
 ```
 
-The built app ends up in `app/src-tauri/target/release/bundle/`. Each release also has a `.dmg` on the Releases page, so you can skip building it. Those aren't signed yet, so macOS will block the first launch: open it once, then go to System Settings → Privacy & Security and click Open Anyway.
+The built app ends up in `app/src-tauri/target/release/bundle/`.
 
 ## Use
 

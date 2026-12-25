@@ -98,7 +98,11 @@ pub fn socket_path() -> Option<PathBuf> {
     spots.into_iter().find(|p| p.exists())
 }
 
+#[cfg(unix)]
 const NOT_RUNNING: &str = "Docker isn't running, or its socket couldn't be found. Start Docker Desktop, OrbStack or Colima and try again.";
+// Docker Desktop on Windows talks over a named pipe, which isn't handled yet
+#[cfg(not(unix))]
+const NOT_RUNNING: &str = "Docker logs only work on Mac and Linux for now";
 
 // ---- a tiny HTTP/1.1 client, Docker's API is plain HTTP over the socket
 
@@ -256,7 +260,7 @@ async fn get(socket: &std::path::Path, path: &str) -> Result<Response, String> {
 
 #[cfg(not(unix))]
 async fn get(_socket: &std::path::Path, _path: &str) -> Result<Response, String> {
-    Err("Docker logs only work on Mac and Linux for now".into())
+    Err(NOT_RUNNING.into())
 }
 
 impl Response {
